@@ -343,6 +343,7 @@ public class MIDIDMX_Editor : Editor
     SerializedProperty vrslControlPanel;
     SerializedProperty mode;
     SerializedProperty MIDIDMXRenderMat;
+    SerializedProperty DMXTexture;
 
     int modeSaved = 0;
 
@@ -352,6 +353,7 @@ public class MIDIDMX_Editor : Editor
         vrslControlPanel = serializedObject.FindProperty("vrslControlPanel");
         mode = serializedObject.FindProperty("mode");
         MIDIDMXRenderMat = serializedObject.FindProperty("MIDIDMXRenderMat");
+        DMXTexture = serializedObject.FindProperty("DMXTexture");
         modeSaved = mode.intValue;
     }
 
