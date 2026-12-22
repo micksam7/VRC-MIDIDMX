@@ -42,13 +42,13 @@ public class MIDIDMX : UdonSharpBehaviour
     [NonSerialized] public RenderTexture readbackStoredTexture;
     [NonSerialized] public RenderTexture internalTexture;
 
-    [Header("Multi-Input Data Masking")]
+    [Header("Data Masking [Advanced]")]
     public bool enableMask = false;
     public Material conversionMat;
     public uint maskIndex = 0;
     public Texture[] masks;
 
-    [Header("Logo Status")]
+    [Header("Status Logo")]
     public Material logoMat;
 
     private int dataBlock = 0;
