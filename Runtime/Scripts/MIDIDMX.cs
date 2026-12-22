@@ -4,6 +4,8 @@ using VRC.SDK3.Midi;
 using VRC.SDKBase;
 using VRC.Udon;
 using System;
+using UnityEngine.UI;
+
 
 #if !COMPILER_UDONSHARP && UNITY_EDITOR
 using UnityEditor.Build;
@@ -53,18 +55,20 @@ public class MIDIDMX : UdonSharpBehaviour
     public Texture[] masks;
 
     [Header("Status Logo")]
-    public Material logoMat;
+    public Image logoButton;
 
     private int dataBlock = 0;
 
     private float lastUpdate = 0;
 
-
-    [NonSerialized] public bool lockOut = false;
-
     bool state = false;
     bool previousState = false;
     int knockState = 0;
+
+    //lockout stuff
+    bool lockOut = false;
+    bool logoBlink = false;
+    float lockOutDisplayTimer = 0f;
 
     Component[] eventObjects = new Component[0];
     string[] eventCallbacks = new string[0];
@@ -115,13 +119,15 @@ public class MIDIDMX : UdonSharpBehaviour
                 break;
         }
 
-        if (logoMat != null)
+        if (logoButton != null)
         {
-            logoMat.SetColor("_Color", Color.white);
+            logoButton.color = Color.white;
         }
 
         state = false;
     }
+
+    #region Public Methods
 
     /// <summary>
     /// Gets current state of MIDIDMX.
@@ -135,15 +141,82 @@ public class MIDIDMX : UdonSharpBehaviour
     }
 
     /// <summary>
+    /// Gets current lock out state.
+    /// True if MIDIDMX is locked out and will not activate.
+    /// False if MIDIDMX is not locked out and will activate and function.
+    /// </summary>
+    /// <returns></returns>
+    public bool GetLockOutState()
+    {
+        return lockOut;
+    }
+
+    /// <summary>
     /// Register a callback when MIDIDMX's state changes.
     /// Use GetState() to check what state MIDIDMX is currently in.
     /// </summary>
     /// <param name="obj">UdonBehavior to call back to</param>
     /// <param name="callback">Function to call within that UdonBehavior</param>
+    /// <returns></returns> 
     public void _RegisterEvent(Component obj, string callback)
     {
         eventObjects = Add(eventObjects, obj);
         eventCallbacks = Add(eventCallbacks, callback);
+    }
+    
+    /// <summary>
+    /// MIDIDMX is intended to be started externally by a compatible gridnode, but if you know what you're doing here you go
+    /// This force-starts a MIDIDMX session. A gridnode must be connected or it will timeout after 5 seconds.
+    /// </summary>
+    /// <returns></returns> 
+    public void ForceMidiStart()
+    {
+        Debug.Log("[MIDIDMX] Session started by external script.");
+        MidiStart();
+    }
+
+    /// <summary>
+    /// Force stops a MIDIDMX session. An external gridnode can still re-create the session.
+    /// </summary>
+    /// <returns></returns> 
+    public void ForceMidiEnd()
+    {
+        Debug.Log("[MIDIDMX] Session ended by external script.");
+        MidiEnd();
+    }
+
+    /// <summary>
+    /// Locks out MIDIDMX so it cannot be used or called.
+    /// </summary>
+    /// <param name="lockOutState">true = MIDIDMX is locked out and will not function; false = MIDIDMX is available and will function as normal</param>
+    /// <returns></returns> 
+    public void LockOut(bool lockOutState)
+    {
+        if (lockOutState != lockOut)
+        {
+            lockOut = lockOutState;
+
+            if (lockOut) {
+                logoButton.color = Color.red;
+                lockOutDisplayTimer = 0f;
+            } else {
+                logoButton.color = Color.white;
+            }
+        }
+
+        if (lockOut && state)
+        {
+            Debug.Log("[MIDIDMX] Session ended by lockout.");
+            MidiEnd();
+        }
+    }
+
+    public 
+
+    //GUI call
+    public void ToggleLockOut()
+    {
+        LockOut(!lockOut);
     }
 
     void ProcessEvents()
@@ -156,6 +229,10 @@ public class MIDIDMX : UdonSharpBehaviour
                 behaviour.SendCustomEvent(eventCallbacks[i]);
         }
     }
+
+    #endregion
+
+    #region Processing
 
     //midi packet: 4 bit + 7 bit + 7 bit - decode into: 10 bit address, 8 bit value
     //we do weird shit here to reduce the number of midi commands going into client
@@ -195,8 +272,16 @@ public class MIDIDMX : UdonSharpBehaviour
             }
             else if (knockState == 2 && value == 107)
             {
-                Debug.Log("[MIDIDMX] Session started by knock code.");
-                MidiStart();
+                if (!lockOut) {
+                    Debug.Log("[MIDIDMX] Session started by knock code.");
+                    MidiStart();
+                } else {
+                    Debug.Log("[MIDIDMX] Got knock code, but MIDIDMX is locked out, cannot enable.");
+                    knockState = 0;
+                    if (Time.fixedTime - lockOutDisplayTimer > 10f) {
+                        lockOutDisplayTimer = Time.fixedTime;
+                    }
+                }
             }
             else
             {
@@ -273,7 +358,7 @@ public class MIDIDMX : UdonSharpBehaviour
 
             VRCGraphics.Blit(internalTexture, DMXTexture); //replaces the video texture
         }
-        else
+        else if (state)
         {
             Debug.Log("[MIDIDMX] Session ended by timeout.");
             MidiEnd();
@@ -285,7 +370,32 @@ public class MIDIDMX : UdonSharpBehaviour
             previousState = state;
             ProcessEvents();
         }
+
+        //make logo flash to indicate MIDIDMX is locked out and you need to press on it.
+        if (lockOut)
+        {
+            //timed blinky
+            float delta = Time.fixedTime - lockOutDisplayTimer;
+            if (delta <= 5f) {
+                bool blinky = (int)delta % 2 == 1;
+                if (blinky && logoBlink) {
+                    logoButton.color = Color.red;
+                    logoBlink = false;
+                } else if (!blinky && !logoBlink) {
+                    logoButton.color = Color.white;
+                    logoBlink = true;
+                }
+            //set it back to red.
+            } else if (logoBlink) {
+                logoButton.color = Color.red;
+                logoBlink = false;
+            }
+        }
     }
+
+    #endregion
+
+    #region Helpers
 
     //Camera-based VRSL setups sometimes don't get the texture overridden
     void OnPreCull()
@@ -303,20 +413,6 @@ public class MIDIDMX : UdonSharpBehaviour
         }
     }
 
-    //MIDIDMX is intended to be started externally by a compatible gridnode, but if you know what you're doing here you go
-    public void ForceMidiStart()
-    {
-        Debug.Log("[MIDIDMX] Session started by external script.");
-        MidiStart();
-    }
-
-    //an external gridnode can restart the session, but if you know what you're doing here you go
-    public void ForceMidiEnd()
-    {
-        Debug.Log("[MIDIDMX] Session ended by external script.");
-        MidiEnd();
-    }
-
     //Enable/Disable
     void MidiStart() {
         knockState = 3;
@@ -329,9 +425,9 @@ public class MIDIDMX : UdonSharpBehaviour
             vrslReadback.SetProgramVariable("texture",internalTexture);
         }
 
-        if (logoMat != null)
+        if (logoButton != null)
         {
-            logoMat.SetColor("_Color", Color.green);
+            logoButton.color = Color.green;
         }
     }
 
@@ -343,9 +439,9 @@ public class MIDIDMX : UdonSharpBehaviour
             vrslReadback.SetProgramVariable("texture",readbackStoredTexture);
         }
 
-        if (logoMat != null)
+        if (logoButton != null)
         {
-            logoMat.SetColor("_Color", Color.white);
+            logoButton.color = Color.white;
         }
     }
 
@@ -367,6 +463,8 @@ public class MIDIDMX : UdonSharpBehaviour
 
         return output;
     }
+
+    #endregion
 }
 
 #if UNITY_EDITOR && !COMPILER_UDONSHARP
