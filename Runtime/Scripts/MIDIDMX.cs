@@ -192,6 +192,7 @@ public class MIDIDMX : UdonSharpBehaviour
             }
             else if (knockState == 2 && value == 107)
             {
+                Debug.Log("[MIDIDMX] Session started by knock code.");
                 MidiStart();
             }
             else
@@ -212,6 +213,13 @@ public class MIDIDMX : UdonSharpBehaviour
         if (value == 100)
         {
             ClearChannels();
+        }
+
+        //terminate session immediately
+        if (value == 126)
+        {
+            Debug.Log("[MIDIDMX] Session ended by command code.");
+            MidiEnd();
         }
 
         //Because of a _very_ fun bug in the portmidi C# adapter [that VRC uses], we need this to ensure we can keep sending data
@@ -264,6 +272,7 @@ public class MIDIDMX : UdonSharpBehaviour
         }
         else
         {
+            Debug.Log("[MIDIDMX] Session ended by timeout.");
             MidiEnd();
         }
 
