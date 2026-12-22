@@ -20,7 +20,7 @@ Shader "Micca/MIDIDMX"
 
             #include "UnityCG.cginc"
 
-            #pragma multi_compile _MODE_VRSL _MODE_VRSL9 _MODE_MDMX _MODE_MDMX0 _MODE_VRSLV
+            #pragma multi_compile _MODE_VRSL _MODE_VRSL9 _MODE_MDMX _MODE_MDMX0 _MODE_VRSLV _MODE_MDMX2
 
             #define MDMXSPACINGX 128
             #define MDMXSPACINGY 128
@@ -60,6 +60,38 @@ Shader "Micca/MIDIDMX"
             float4 _MainTex_ST;
             float4 _MaskingTex_ST;
             float _MaskingEnable;
+
+            cbuffer Block0 {
+                float4 _Block0[BLOCKCHANNELS];
+            }
+
+            cbuffer Block1 {
+                float4 _Block1[BLOCKCHANNELS];
+            }
+
+            cbuffer Block2 {
+                float4 _Block2[BLOCKCHANNELS];
+            }
+
+            cbuffer Block3 {
+                float4 _Block3[BLOCKCHANNELS];
+            }
+
+            cbuffer Block4 {
+                float4 _Block4[BLOCKCHANNELS];
+            }
+
+            cbuffer Block5 {
+                float4 _Block5[BLOCKCHANNELS];
+            }
+
+            cbuffer Block6 {
+                float4 _Block6[BLOCKCHANNELS];
+            }
+
+            cbuffer Block7 {
+                float4 _Block7[BLOCKCHANNELS];
+            }
 
             v2f vert (appdata v)
             {
@@ -109,68 +141,109 @@ Shader "Micca/MIDIDMX"
                 return t;
             }
 
-            cbuffer Block0 {
-                float _Block0[BLOCKCHANNELS];
-            }
-
-            cbuffer Block1 {
-                float _Block1[BLOCKCHANNELS];
-            }
-
-            cbuffer Block2 {
-                float _Block2[BLOCKCHANNELS];
-            }
-
-            cbuffer Block3 {
-                float _Block3[BLOCKCHANNELS];
-            }
-
-            cbuffer Block4 {
-                float _Block4[BLOCKCHANNELS];
-            }
-
-            cbuffer Block5 {
-                float _Block5[BLOCKCHANNELS];
-            }
-
-            cbuffer Block6 {
-                float _Block6[BLOCKCHANNELS];
-            }
-
-            cbuffer Block7 {
-                float _Block7[BLOCKCHANNELS];
-            }
-
             float getBufferBlock(uint channel) {
                 float col = 0;
                 uint block = channel / BLOCKCHANNELS;
                 channel -= block * BLOCKCHANNELS;
 
+                //I'm so sorry.
                 [forcecase]
                 switch (block) {
                     case 0:
-                        col = _Block0[channel];
+                        col = _Block0[channel].x;
                         break;
                     case 1:
-                        col = _Block1[channel];
+                        col = _Block1[channel].x;
                         break;
                     case 2:
-                        col = _Block2[channel];
+                        col = _Block2[channel].x;
                         break;
                     case 3:
-                        col = _Block3[channel];
+                        col = _Block3[channel].x;
                         break;
                     case 4:
-                        col = _Block4[channel];
+                        col = _Block4[channel].x;
                         break;
                     case 5:
-                        col = _Block5[channel];
+                        col = _Block5[channel].x;
                         break;
                     case 6:
-                        col = _Block6[channel];
+                        col = _Block6[channel].x;
                         break;
                     case 7:
-                        col = _Block7[channel];
+                        col = _Block7[channel].x;
+                        break;
+                    case 8:
+                        col = _Block0[channel].y;
+                        break;
+                    case 9:
+                        col = _Block1[channel].y;
+                        break;
+                    case 10:
+                        col = _Block2[channel].y;
+                        break;
+                    case 11:
+                        col = _Block3[channel].y;
+                        break;
+                    case 12:
+                        col = _Block4[channel].y;
+                        break;
+                    case 13:
+                        col = _Block5[channel].y;
+                        break;
+                    case 14:
+                        col = _Block6[channel].y;
+                        break;
+                    case 15:
+                        col = _Block7[channel].y;
+                        break;
+                    case 16:
+                        col = _Block0[channel].z;
+                        break;
+                    case 17:
+                        col = _Block1[channel].z;
+                        break;
+                    case 18:
+                        col = _Block2[channel].z;
+                        break;
+                    case 19:
+                        col = _Block3[channel].z;
+                        break;
+                    case 20:
+                        col = _Block4[channel].z;
+                        break;
+                    case 21:
+                        col = _Block5[channel].z;
+                        break;
+                    case 22:
+                        col = _Block6[channel].z;
+                        break;
+                    case 23:
+                        col = _Block7[channel].z;
+                        break;
+                    case 24:
+                        col = _Block0[channel].w;
+                        break;
+                    case 25:
+                        col = _Block1[channel].w;
+                        break;
+                    case 26:
+                        col = _Block2[channel].w;
+                        break;
+                    case 27:
+                        col = _Block3[channel].w;
+                        break;
+                    case 28:
+                        col = _Block4[channel].w;
+                        break;
+                    case 29:
+                        col = _Block5[channel].w;
+                        break;
+                    case 30:
+                        col = _Block6[channel].w;
+                        break;
+                    case 31:
+                        col = _Block7[channel].w;
                         break;
                     default:
                         col = 0;

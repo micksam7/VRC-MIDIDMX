@@ -75,9 +75,9 @@ public class MIDIDMX : UdonSharpBehaviour
 
     //float for final shader
     [NonSerialized]
-    private float[][] data = {
-        new float[2048], new float[2048], new float[2048], new float[2048],
-        new float[2048], new float[2048], new float[2048], new float[2048], };
+    private Vector4[][] data = {
+        new Vector4[2048], new Vector4[2048], new Vector4[2048], new Vector4[2048],
+        new Vector4[2048], new Vector4[2048], new Vector4[2048], new Vector4[2048], };
 
     void Start()
     {
@@ -240,7 +240,15 @@ public class MIDIDMX : UdonSharpBehaviour
         int address = (channel << 6) + ((number >> 1) & 0xFF);
         velocity += (number << 7) & 0xFF;
         //Debug.Log($"MIDION: {address} = {velocity}");
-        data[dataBlock][address] = velocity;
+        if (dataBlock < 8) {
+            data[dataBlock][address].x = velocity;
+        } else if (dataBlock < 16) {
+            data[dataBlock][address].y = velocity;
+        } else if (dataBlock < 24) {
+            data[dataBlock][address].z = velocity;
+        } else if (dataBlock < 32) {
+            data[dataBlock][address].w = velocity;
+        }
     }
 
     //other half of the block
@@ -249,7 +257,15 @@ public class MIDIDMX : UdonSharpBehaviour
         int address = (channel << 6) + ((number >> 1) & 0xFF) + 1024;
         velocity += (number << 7) & 0xFF;
         //Debug.Log($"MIDIOFF: {address} = {velocity}");
-        data[dataBlock][address] = velocity;
+        if (dataBlock < 8) {
+            data[dataBlock][address].x = velocity;
+        } else if (dataBlock < 16) {
+            data[dataBlock][address].y = velocity;
+        } else if (dataBlock < 24) {
+            data[dataBlock][address].z = velocity;
+        } else if (dataBlock < 32) {
+            data[dataBlock][address].w = velocity;
+        }
     }
 
     public override void MidiControlChange(int channel, int number, int value)
@@ -289,7 +305,7 @@ public class MIDIDMX : UdonSharpBehaviour
         }
 
         //bank swapping for more than 2k of channels [requires 9 Universe VRSL or MDMX]
-        if (value >= 0 && value < 8)
+        if (value >= 0 && value < 32)
         {
             dataBlock = value;
             Debug.Log("MIDIBLOCK" + value.ToString());
@@ -322,7 +338,7 @@ public class MIDIDMX : UdonSharpBehaviour
     {
         for (int i = 0; i < data.Length; i++)
         {
-            data[i] = new float[2048];
+            data[i] = new Vector4[2048];
         }
     }
 
@@ -333,14 +349,14 @@ public class MIDIDMX : UdonSharpBehaviour
         if (state && lastUpdate > Time.fixedTime - 5)
         {
             //tho those ids should be ints tbh
-            MIDIDMXRenderMat.SetFloatArray("_Block0", data[0]);
-            MIDIDMXRenderMat.SetFloatArray("_Block1", data[1]);
-            MIDIDMXRenderMat.SetFloatArray("_Block2", data[2]);
-            MIDIDMXRenderMat.SetFloatArray("_Block3", data[3]);
-            MIDIDMXRenderMat.SetFloatArray("_Block4", data[4]);
-            MIDIDMXRenderMat.SetFloatArray("_Block5", data[5]);
-            MIDIDMXRenderMat.SetFloatArray("_Block6", data[6]);
-            MIDIDMXRenderMat.SetFloatArray("_Block7", data[7]);
+            MIDIDMXRenderMat.SetVectorArray("_Block0", data[0]);
+            MIDIDMXRenderMat.SetVectorArray("_Block1", data[1]);
+            MIDIDMXRenderMat.SetVectorArray("_Block2", data[2]);
+            MIDIDMXRenderMat.SetVectorArray("_Block3", data[3]);
+            MIDIDMXRenderMat.SetVectorArray("_Block4", data[4]);
+            MIDIDMXRenderMat.SetVectorArray("_Block5", data[5]);
+            MIDIDMXRenderMat.SetVectorArray("_Block6", data[6]);
+            MIDIDMXRenderMat.SetVectorArray("_Block7", data[7]);
 
             MIDIDMXRenderMat.SetFloat("_MaskingEnable", enableMask ? 1f : 0f);
             if (enableMask && maskIndex < masks.Length) {
