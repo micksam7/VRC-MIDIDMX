@@ -59,6 +59,9 @@ public class MIDIDMX : UdonSharpBehaviour
 
     private float lastUpdate = 0;
 
+
+    [NonSerialized] public bool lockOut = false;
+
     bool state = false;
     bool previousState = false;
     int knockState = 0;
@@ -295,8 +298,23 @@ public class MIDIDMX : UdonSharpBehaviour
     void OnDisable()
     {
         if (state) {
+            Debug.Log("[MIDIDMX] Session ended by object being disabled.");
             MidiEnd();
         }
+    }
+
+    //MIDIDMX is intended to be started externally by a compatible gridnode, but if you know what you're doing here you go
+    public void ForceMidiStart()
+    {
+        Debug.Log("[MIDIDMX] Session started by external script.");
+        MidiStart();
+    }
+
+    //an external gridnode can restart the session, but if you know what you're doing here you go
+    public void ForceMidiEnd()
+    {
+        Debug.Log("[MIDIDMX] Session ended by external script.");
+        MidiEnd();
     }
 
     //Enable/Disable

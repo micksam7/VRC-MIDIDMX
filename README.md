@@ -28,12 +28,16 @@ Ensure you have VRChat launched with the launch option `--midi=` set to your loo
 There's a small API for getting the current connected state of MIDIDMX.
 
 You can get a callback when a connection is made or broken with:
-
 `mididmx._Register(this,_nameof(callbackFunctionHere))`
 
 And get the current status with:
-
 `mididmx.GetState();`
+
+You can lock out MIDIDMX so a gridnode can't use it by using:
+`mididmx.LockOut(true);`
+
+A gridnode is intended to start and stop control, but if you know what you're doing, you can also force start and stop with:
+`mididmx.ForceMidiStart();` - `mididmx.ForceMidiEnd();`
 
 ## Frequently Asked Questions
 
