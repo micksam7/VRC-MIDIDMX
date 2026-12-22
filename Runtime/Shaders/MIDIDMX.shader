@@ -5,7 +5,7 @@ Shader "Micca/MIDIDMX"
         _MainTex ("Pass Through Texture", 2D) = "black" {}
         _MaskingTex ("Pass Through Mask", 2D) = "black" {}
         _MaskingEnable ("Masking Strength", Range(0,1)) = 0
-        [KeywordEnum(VRSL, VRSL9, MDMX, MDMX0, VRSLV)] _Mode ("Mode", Int) = 0
+        [KeywordEnum(VRSL, VRSL9, MDMX, MDMX0, VRSLV, MDMX2)] _Mode ("Mode", Int) = 0
     }
     SubShader
     {
@@ -25,10 +25,15 @@ Shader "Micca/MIDIDMX"
             #define MDMXSPACINGX 128
             #define MDMXSPACINGY 128
 
+            //mdmx with the bigger grid
+            #define MDMX2SPACINGX 256
+            #define MDMX2SPACINGY 256
+
             //old mdmx from somna that tried to keep some VRSL compatibility
             #define MDMX0SPACINGX 13
             #define MDMX0SPACINGY 315
 
+            //regular vrsl
             #define VRSLSPACINGX 13
             #define VRSLSPACINGY 120
 
@@ -81,8 +86,13 @@ Shader "Micca/MIDIDMX"
                         const int sx = MDMX0SPACINGX;
                         const int sy = MDMX0SPACINGY;
                     #else
-                        const int sx = MDMXSPACINGX;
-                        const int sy = MDMXSPACINGY;
+                        #ifdef _MODE_MDMX2
+                            const int sx = MDMX2SPACINGX;
+                            const int sy = MDMX2SPACINGY;
+                        #else
+                            const int sx = MDMXSPACINGX;
+                            const int sy = MDMXSPACINGY;
+                        #endif
                     #endif
                 #endif
 
@@ -92,7 +102,7 @@ Shader "Micca/MIDIDMX"
                 t += x;
 
                 //VRSL compat
-                #if !defined(_MODE_MDMX) && !defined(_MODE_MDMX0)
+                #if !defined(_MODE_MDMX) && !defined(_MODE_MDMX0) && !defined(_MODE_MDMX2)
                     t -= floor(t / 520) * 8; //520 channel seperation instead of 512
                 #endif
                 

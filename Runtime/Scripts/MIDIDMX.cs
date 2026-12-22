@@ -21,7 +21,8 @@ public enum MIDIDMXMode : int
     VRSLNineUniverse,
     MDMX,
     MDMXOld,
-    VRSLVertical
+    VRSLVertical,
+    MDMX2
 };
 
 //Attempts to execute after video players [to replace DMX texture]
@@ -41,6 +42,9 @@ public class MIDIDMX : UdonSharpBehaviour
     public UdonSharpBehaviour vrslReadback;
     [NonSerialized] public RenderTexture readbackStoredTexture;
     [NonSerialized] public RenderTexture internalTexture;
+
+    //for later use
+    [HideInInspector] public uint configVersion = 2;
 
     [Header("Data Masking [Advanced]")]
     public bool enableMask = false;
@@ -84,6 +88,7 @@ public class MIDIDMX : UdonSharpBehaviour
         MIDIDMXRenderMat.DisableKeyword("_MODE_MDMX");
         MIDIDMXRenderMat.DisableKeyword("_MODE_MDMX0");
         MIDIDMXRenderMat.DisableKeyword("_MODE_VRSLV");
+        MIDIDMXRenderMat.DisableKeyword("_MODE_MDMX2");
 
         switch (mode)
         {
@@ -101,6 +106,9 @@ public class MIDIDMX : UdonSharpBehaviour
                 break;
             case MIDIDMXMode.VRSLVertical:
                 MIDIDMXRenderMat.EnableKeyword("_MODE_VRSLV");
+                break;
+            case MIDIDMXMode.MDMX2:
+                MIDIDMXRenderMat.EnableKeyword("_MODE_MDMX2");
                 break;
         }
 
@@ -412,8 +420,14 @@ public class MIDIDMX_Editor : Editor
                     Debug.Log("[MIDIDMX] MDMX found but not used in this scene. Skipping.");
                 } else {
                     Debug.Log("[MIDIDMX] Found MDMX. Configuring MIDIDMX to use it.");
-                    mode.intValue = (int)MIDIDMXMode.MDMX;
                     UdonSharpBehaviour behaviour = (UdonSharpBehaviour) component;
+
+                    if (behaviour.GetProgramVariable("gridVersion") != null && (int)behaviour.GetProgramVariable("gridVersion") >= 2) {
+                        mode.intValue = (int)MIDIDMXMode.MDMX2;
+                    } else {
+                        mode.intValue = (int)MIDIDMXMode.MDMX;
+                    }
+
                     DMXTexture.objectReferenceValue = (UnityEngine.Object) behaviour.GetProgramVariable("dmxInput");
                     behaviour.SetProgramVariable("mididmx",(MIDIDMX)target);
                 }
