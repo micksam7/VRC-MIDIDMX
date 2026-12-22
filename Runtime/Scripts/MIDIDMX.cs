@@ -211,8 +211,6 @@ public class MIDIDMX : UdonSharpBehaviour
         }
     }
 
-    public 
-
     //GUI call
     public void ToggleLockOut()
     {
