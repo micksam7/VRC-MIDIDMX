@@ -240,14 +240,15 @@ public class MIDIDMX : UdonSharpBehaviour
         int address = (channel << 6) + ((number >> 1) & 0xFF);
         velocity += (number << 7) & 0xFF;
         //Debug.Log($"MIDION: {address} = {velocity}");
+        int dataBlockInterlaced = dataBlock % 8; 
         if (dataBlock < 8) {
-            data[dataBlock][address].x = velocity;
+            data[dataBlockInterlaced][address].x = velocity;
         } else if (dataBlock < 16) {
-            data[dataBlock][address].y = velocity;
+            data[dataBlockInterlaced][address].y = velocity;
         } else if (dataBlock < 24) {
-            data[dataBlock][address].z = velocity;
+            data[dataBlockInterlaced][address].z = velocity;
         } else if (dataBlock < 32) {
-            data[dataBlock][address].w = velocity;
+            data[dataBlockInterlaced][address].w = velocity;
         }
     }
 
@@ -257,14 +258,15 @@ public class MIDIDMX : UdonSharpBehaviour
         int address = (channel << 6) + ((number >> 1) & 0xFF) + 1024;
         velocity += (number << 7) & 0xFF;
         //Debug.Log($"MIDIOFF: {address} = {velocity}");
+        int dataBlockInterlaced = dataBlock % 8;
         if (dataBlock < 8) {
-            data[dataBlock][address].x = velocity;
+            data[dataBlockInterlaced][address].x = velocity;
         } else if (dataBlock < 16) {
-            data[dataBlock][address].y = velocity;
+            data[dataBlockInterlaced][address].y = velocity;
         } else if (dataBlock < 24) {
-            data[dataBlock][address].z = velocity;
+            data[dataBlockInterlaced][address].z = velocity;
         } else if (dataBlock < 32) {
-            data[dataBlock][address].w = velocity;
+            data[dataBlockInterlaced][address].w = velocity;
         }
     }
 
