@@ -243,11 +243,11 @@ public class MIDIDMX : UdonSharpBehaviour
         if (dataBlock < 8) {
             data[dataBlock][address].x = velocity;
         } else if (dataBlock < 16) {
-            data[dataBlock][address].y = velocity;
+            data[dataBlock-8][address].y = velocity;
         } else if (dataBlock < 24) {
-            data[dataBlock][address].z = velocity;
+            data[dataBlock-16][address].z = velocity;
         } else if (dataBlock < 32) {
-            data[dataBlock][address].w = velocity;
+            data[dataBlock-24][address].w = velocity;
         }
     }
 
@@ -260,11 +260,11 @@ public class MIDIDMX : UdonSharpBehaviour
         if (dataBlock < 8) {
             data[dataBlock][address].x = velocity;
         } else if (dataBlock < 16) {
-            data[dataBlock][address].y = velocity;
+            data[dataBlock-8][address].y = velocity;
         } else if (dataBlock < 24) {
-            data[dataBlock][address].z = velocity;
+            data[dataBlock-16][address].z = velocity;
         } else if (dataBlock < 32) {
-            data[dataBlock][address].w = velocity;
+            data[dataBlock-24][address].w = velocity;
         }
     }
 
